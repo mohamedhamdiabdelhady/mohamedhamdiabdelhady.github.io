@@ -1,4 +1,4 @@
-// Figure 1: choosing a question highlights the part of the system it covers.
+// Figure 1: choosing a topic highlights the part of the system it covers.
 (function () {
   var fig = document.getElementById('figure');
   var cap = document.getElementById('cap');
@@ -23,7 +23,7 @@
   buttons.forEach(function (b) {
     b.addEventListener('click', function () {
       show(fig.dataset.q === b.dataset.q ? '' : b.dataset.q);
-      // On a phone the figure is above the question, so bring it into view.
+      // On a phone the figure is above the topic, so bring it into view.
       if (fig.dataset.q && fig.getBoundingClientRect().top < -40) {
         var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         fig.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
