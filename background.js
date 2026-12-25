@@ -24,13 +24,45 @@
     var w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(window.devicePixelRatio || 1, 2);
     if (!w || !h || (w === W && h === H)) return;
     if (W) nodes.forEach(function (n) { n.x *= w / W; n.y *= h / H; });
-    W = w; H = h;
+    W = w; H = h; maskAt = null;
     canvas.width = w * d; canvas.height = h * d;
     g.setTransform(d, 0, 0, d, 0, 0);
     var count = Math.max(12, Math.min(110, Math.round(w * h / AREA)));
     while (nodes.length < count) add();
     nodes.length = count;
     step(0, true);
+  }
+
+  // Keep the words clear: a soft mask of every line of text, drawn at quarter size.
+  var mask = document.createElement('canvas'), mg = mask.getContext('2d'), lines = [], maskAt = null;
+  function findText() {
+    var walk = document.createTreeWalker(document.querySelector('.page'), NodeFilter.SHOW_TEXT), range = document.createRange(), node;
+    lines = [];
+    while ((node = walk.nextNode())) {
+      if (!node.data.trim() || node.parentElement.closest('svg')) continue;
+      range.selectNodeContents(node);
+      Array.prototype.forEach.call(range.getClientRects(), function (q) {
+        if (q.width > 1) lines.push([q.left + scrollX, q.top + scrollY, q.width, q.height]);
+      });
+    }
+    maskAt = null;
+  }
+  function clearText() {
+    if (maskAt !== scrollY) {
+      maskAt = scrollY;
+      mask.width = Math.ceil(W / 4); mask.height = Math.ceil(H / 4);
+      // Only the blurred shadow of each box lands on the mask, which gives soft edges.
+      mg.fillStyle = '#000'; mg.shadowColor = '#000'; mg.shadowBlur = 5; mg.shadowOffsetX = 10000;
+      lines.forEach(function (q) {
+        var y = q[1] - scrollY;
+        if (y > H + 40 || y + q[3] < -40) return;
+        mg.fillRect((q[0] - scrollX - 16) / 4 - 10000, (y - 14) / 4, (q[2] + 32) / 4, (q[3] + 28) / 4);
+      });
+    }
+    g.globalCompositeOperation = 'destination-out';
+    g.globalAlpha = 1;
+    g.drawImage(mask, 0, 0, W, H);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }
 
   function step(dt, settle) {
@@ -77,6 +109,7 @@
       n.r = settle ? r : n.r + (r - n.r) * Math.min(1, dt * 3);
       g.beginPath(); g.arc(n.x, n.y, n.r, 0, 7); g.fill();
     });
+    clearText();
   }
 
   function frame(now) {
@@ -96,7 +129,11 @@
   label();
   document.querySelector('.page').appendChild(button);
 
+  findText();
   resize();
+  new ResizeObserver(function () { findText(); step(0, false); }).observe(document.querySelector('.page'));
+  if (document.fonts) document.fonts.ready.then(function () { findText(); step(0, false); });
+  addEventListener('scroll', function () { step(0, false); }, { passive: true });
   new ResizeObserver(resize).observe(canvas);
   play();
 })();
