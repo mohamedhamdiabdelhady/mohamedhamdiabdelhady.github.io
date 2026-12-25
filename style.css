@@ -1,5 +1,6 @@
 /* One stylesheet for the whole site */
-:root { --ink: #17191c; --soft: #565b63; --link: #163f8f; --off: #c3c9ce; }
+/* --network sets how visible the moving background is: 0 is hidden, 1 is full strength */
+:root { --network: 0.2; --ink: #17191c; --soft: #565b63; --link: #163f8f; --off: #c3c9ce; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #fff; color: var(--ink); font: 19px/1.55 "STIX Two Text", "Times New Roman", serif; }
@@ -34,9 +35,14 @@ nav a[aria-current] { color: var(--ink); text-decoration: none; }
 .main { flex: 1 1 560px; min-width: 0; }
 .side { flex: 0 1 300px; padding-top: 2px; font-size: 15.5px; line-height: 1.45; color: var(--soft); }
 
+/* Moving background */
+#network { position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100vh; height: 100lvh; opacity: var(--network); pointer-events: none; }
+#motion { min-height: 44px; margin-top: 56px; font-size: 15.5px; color: var(--soft); }
+@media print { #network, #motion { display: none; } }
+
 /* Figure 1 */
 figure { margin: 0 0 30px; scroll-margin-top: 12px; }
-figure svg { display: block; width: 100%; height: auto; font-family: Barlow, "Helvetica Neue", Arial, sans-serif; }
+figure svg { background: #fff; box-shadow: 0 0 18px 18px #fff; display: block; width: 100%; height: auto; font-family: Barlow, "Helvetica Neue", Arial, sans-serif; }
 figure .tall { display: none; max-width: 440px; margin: 0 auto; }
 figcaption { min-height: 44px; margin-top: 12px; font-size: 16.5px; color: #44484f; }
 figcaption strong { color: var(--ink); }
