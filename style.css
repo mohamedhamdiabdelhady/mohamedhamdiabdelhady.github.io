@@ -53,10 +53,13 @@ figcaption strong { color: var(--ink); }
 .b text { fill: var(--ink); text-anchor: middle; }
 .n { fill: #4a5058; }
 .l.off, .h.off { --c: var(--off); }
+#figure[data-q="nexus"] .b rect { stroke-width: 3.5; }
+#figure[data-q="nexus"] .band { stroke-width: 3.5; }
+#figure svg { overflow: visible; }
 .band.off, .b.off rect { stroke: var(--off); }
 .b.off text { fill: #6a7178; }
 
-.qs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 28px; }
+.qs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 24px; }
 .q { border-top: 1px solid var(--ink); padding-top: 6px; font-size: 17px; line-height: 1.5; }
 .q:has([aria-pressed="true"]) { border-top-width: 4px; padding-top: 3px; }
 .q h2 { margin: 0; font-size: 20px; }
@@ -82,6 +85,7 @@ button { border: 0; padding: 0; background: none; font: inherit; color: var(--li
 @media (max-width: 960px) {
   .qs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .q button { min-height: 44px; }
+  .q:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 700px) {
   body { font-size: 18px; }
