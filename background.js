@@ -13,7 +13,6 @@
   var W = 0, H = 0, nodes = [], links = new Map(), nextId = 0, then = 0, running = false;
 
   var paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try { var saved = localStorage.getItem('network-paused'); if (saved !== null) paused = saved === '1'; } catch (e) {}
 
   function add() {
     nodes.push({ id: nextId++, x: 20 + Math.random() * (W - 40), y: 20 + Math.random() * (H - 40),
@@ -118,16 +117,6 @@
     requestAnimationFrame(frame);
   }
   function play() { if (!running && !paused) { running = true; then = performance.now(); requestAnimationFrame(frame); } }
-
-  var button = document.createElement('button');
-  button.type = 'button'; button.id = 'motion';
-  function label() { button.textContent = paused ? 'Play background' : 'Pause background'; }
-  button.addEventListener('click', function () {
-    paused = !paused; label(); play();
-    try { localStorage.setItem('network-paused', paused ? '1' : '0'); } catch (e) {}
-  });
-  label();
-  document.querySelector('.page').appendChild(button);
 
   findText();
   resize();
